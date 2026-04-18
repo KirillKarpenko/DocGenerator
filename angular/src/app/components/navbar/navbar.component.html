@@ -1,0 +1,17 @@
+<nav class="navbar">
+  <a class="navbar__brand" routerLink="/templates">
+    <span class="navbar__logo">◈</span>
+    <span class="navbar__name">DocGenerator</span>
+  </a>
+
+  <div class="navbar__links" *ngIf="auth.isLoggedIn()">
+    <a routerLink="/templates" routerLinkActive="active">Templates</a>
+    <a routerLink="/my-templates" routerLinkActive="active">My Docs</a>
+  </div>
+
+  <div class="navbar__actions" *ngIf="auth.isLoggedIn()">
+    <a class="navbar__pfp" routerLink="/profile">
+      {{ (auth.currentUser$ | async)?.username?.slice(0,2)?.toUpperCase() || 'ME' }}
+    </a>
+  </div>
+</nav>

@@ -1,0 +1,32 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <h2>My Profile</h2>
+  </div>
+
+  <div class="profile-card" *ngIf="!loading && user">
+    <div class="profile-card__avatar">{{ initials }}</div>
+
+    <div class="profile-card__badge">{{ roleLabel }}</div>
+
+    <div class="profile-info">
+      <div class="profile-info__row">
+        <span class="profile-info__label">Username</span>
+        <span class="profile-info__value">{{ user.username || '—' }}</span>
+      </div>
+      <div class="profile-info__row">
+        <span class="profile-info__label">Email</span>
+        <span class="profile-info__value">{{ user.email || '—' }}</span>
+      </div>
+      <div class="profile-info__row">
+        <span class="profile-info__label">Member since</span>
+        <span class="profile-info__value">{{ user.createdAt | date: 'mediumDate' }}</span>
+      </div>
+    </div>
+
+    <button class="btn btn--danger" (click)="logout()">Log Out</button>
+  </div>
+
+  <div class="skeleton-card" style="height:360px;border-radius:16px;max-width:480px;margin:auto;" *ngIf="loading"></div>
+</div>

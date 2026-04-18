@@ -1,0 +1,37 @@
+<app-navbar></app-navbar>
+
+<div class="page-container">
+  <div class="page-header">
+    <h2>My Documents</h2>
+    <p class="page-header__sub">Your saved documents</p>
+  </div>
+
+  <div class="skeleton-grid" *ngIf="loading">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
+  </div>
+
+  <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+  <div class="templates-grid" *ngIf="!loading && !error">
+    <div class="template-card" *ngFor="let doc of documents">
+      <div class="template-card__icon">
+        <div class="doc-icon">
+          <div class="doc-icon__fold"></div>
+          <div class="doc-icon__lines">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+      <div class="template-card__body">
+        <h3>{{ doc.name || 'Untitled' }}</h3>
+        <p class="template-card__date">{{ doc.updatedAt | date: 'mediumDate' }}</p>
+      </div>
+      <button class="btn btn--outline btn--sm" (click)="viewDocument(doc.id)">Details</button>
+    </div>
+
+    <div class="empty-state" *ngIf="documents.length === 0">
+      <span class="empty-state__icon">◈</span>
+      <p>No documents yet. <a routerLink="/templates">Use a template</a> to get started.</p>
+    </div>
+  </div>
+</div>
