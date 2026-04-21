@@ -21,7 +21,10 @@ export class MyTemplatesComponent implements OnInit {
 
   ngOnInit(): void {
     this.documentService.getAll().subscribe({
-      next: (docs) => { this.documents = docs; this.loading = false; },
+      next: (docs) => {
+        this.documents = Array.isArray(docs) ? docs : [];
+        this.loading = false;
+      },
       error: () => { this.error = 'Failed to load documents.'; this.loading = false; },
     });
   }

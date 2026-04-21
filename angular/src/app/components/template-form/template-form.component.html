@@ -1,0 +1,59 @@
+<app-navbar></app-navbar>
+
+<div class="page-container" *ngIf="!loading">
+  <div class="page-header page-header--back">
+    <button class="btn-back" (click)="goBack()">
+      <span>‹</span> {{ isEdit ? 'Edit Template' : 'New Template' }}
+    </button>
+  </div>
+
+  <div class="split-layout">
+    <!-- Preview -->
+    <div class="doc-preview">
+      <div class="doc-paper">
+        <div class="doc-paper__content" [innerHTML]="previewHtml || 'Preview will appear here...'"></div>
+      </div>
+      <div class="fields-hint" *ngIf="fieldNames.length > 0">
+        <p class="fields-hint__label">Detected fields:</p>
+        <div class="fields-hint__tags">
+          <span class="tag" *ngFor="let f of fieldNames">{{ f }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="fill-form">
+      <div class="form-group">
+        <label>Title <span class="required">*</span></label>
+        <input type="text" [(ngModel)]="title" placeholder="e.g. Property Sale Agreement" />
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" [(ngModel)]="description" placeholder="Short description..." />
+      </div>
+
+      <div class="form-group">
+        <label>Content <span class="required">*</span></label>
+        <p class="form-hint">Use <code>&lt;field_name&gt;</code> for dynamic fields, e.g. <code>&lt;seller_name&gt;</code></p>
+        <textarea
+          [(ngModel)]="content"
+          (input)="updatePreview()"
+          placeholder="AGREEMENT. I, <seller_name>, agree to..."
+          rows="10"
+        ></textarea>
+      </div>
+
+      <div class="error-msg" *ngIf="error">{{ error }}</div>
+
+      <button class="btn btn--primary" (click)="save()" [disabled]="saving">
+        <span *ngIf="!saving">{{ isEdit ? 'Save Changes' : 'Create Template' }}</span>
+        <span *ngIf="saving" class="spinner"></span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="page-container" *ngIf="loading">
+  <div class="skeleton-card" style="height:400px;border-radius:14px;"></div>
+</div>

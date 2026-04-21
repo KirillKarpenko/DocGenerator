@@ -49,5 +49,17 @@ export const routes: Routes = [
       import('./components/profile/profile.component').then((m) => m.ProfileComponent),
     canActivate: [authGuard],
   },
+  {
+    path: 'admin/templates/new',
+    loadComponent: () =>
+      import('./components/template-form/template-form.component').then((m) => m.TemplateFormComponent),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'admin/templates/:id/edit',
+    loadComponent: () =>
+      import('./components/template-form/template-form.component').then((m) => m.TemplateFormComponent),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: 'templates' },
 ];

@@ -2,11 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { TemplateService } from '../../services/template.service';
 import { DocumentService } from '../../services/document.service';
 import { AuthService } from '../../services/auth.service';
-import { TemplateDto, TemplateField } from '../../models/models';
+import { TemplateDto, Role } from '../../models/models';
 
 @Component({
   selector: 'app-template-detail',
@@ -17,20 +18,22 @@ import { TemplateDto, TemplateField } from '../../models/models';
 })
 export class TemplateDetailComponent implements OnInit {
   template: TemplateDto | null = null;
-  fields: TemplateField[] = [];
+  fieldNames: string[] = [];
   fieldValues: Record<string, string> = {};
   docName = '';
   loading = true;
   saving = false;
+  deleting = false;
   error = '';
-  previewHtml = '';
+  previewHtml: SafeHtml = '';
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private templateService: TemplateService,
     private documentService: DocumentService,
-    private auth: AuthService
+    private auth: AuthService,
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -38,8 +41,8 @@ export class TemplateDetailComponent implements OnInit {
     this.templateService.getById(id).subscribe({
       next: (t) => {
         this.template = t;
-        this.fields = this.parseFields(t.fieldsJson);
-        this.fields.forEach(f => (this.fieldValues[f.name] = ''));
+        this.fieldNames = this.extractFields(t.content);
+        this.fieldNames.forEach(name => (this.fieldValues[name] = ''));
         this.updatePreview();
         this.loading = false;
       },
@@ -47,19 +50,23 @@ export class TemplateDetailComponent implements OnInit {
     });
   }
 
-  parseFields(json?: string | null): TemplateField[] {
-    if (!json) return [];
-    try { return JSON.parse(json); } catch { return []; }
+  get isAdmin(): boolean {
+    return this.auth.currentUser$.value?.role === Role.Admin;
+  }
+
+  extractFields(content?: string | null): string[] {
+    if (!content) return [];
+    const matches = content.match(/<(\w+)>/g) ?? [];
+    return [...new Set(matches.map(m => m.slice(1, -1)))];
   }
 
   updatePreview(): void {
-    if (!this.template?.content) return;
-    let content = this.template.content;
-    this.fields.forEach(f => {
-      const val = this.fieldValues[f.name] || `<u>${f.label}</u>`;
-      content = content.replace(new RegExp(`{{\\s*${f.name}\\s*}}`, 'g'), `<u>${val}</u>`);
+    let html = this.template?.content ?? '';
+    this.fieldNames.forEach(name => {
+      const val = this.fieldValues[name] || `<u>${name}</u>`;
+      html = html.replace(new RegExp(`<${name}>`, 'g'), `<u>${val}</u>`);
     });
-    this.previewHtml = content;
+    this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   save(): void {
@@ -73,8 +80,21 @@ export class TemplateDetailComponent implements OnInit {
       dataJson: JSON.stringify(this.fieldValues),
       name: this.docName || this.template.title || 'Document',
     }).subscribe({
-      next: (doc) => this.router.navigate(['/my-templates', doc.id]),
+      next: (doc) => this.router.navigate(['/my-templates']),
       error: () => { this.error = 'Failed to save document.'; this.saving = false; },
+    });
+  }
+
+  editTemplate(): void {
+    this.router.navigate(['/admin/templates', this.template!.id, 'edit']);
+  }
+
+  deleteTemplate(): void {
+    if (!this.template || !confirm('Delete this template? All documents using it may be affected.')) return;
+    this.deleting = true;
+    this.templateService.delete(this.template.id).subscribe({
+      next: () => this.router.navigate(['/templates']),
+      error: () => { this.error = 'Failed to delete template.'; this.deleting = false; },
     });
   }
 

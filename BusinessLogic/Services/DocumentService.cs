@@ -147,7 +147,6 @@ public class DocumentService(IUnitOfWork uow, IMapper mapper) : IDocumentService
         var template = await _uow.TemplateRepository.GetByIdAsync(document.TemplateId)
             ?? throw new NotFoundException();
 
-        // Deserialize the stored JSON data into a key-value dictionary
         Dictionary<string, string> data;
         try
         {
@@ -159,7 +158,6 @@ public class DocumentService(IUnitOfWork uow, IMapper mapper) : IDocumentService
             data = new Dictionary<string, string> { { "Data", document.DataJson ?? string.Empty } };
         }
 
-        // Fill in the template placeholders
         var filledContent = template.Content ?? string.Empty;
         foreach (var (key, value) in data)
         {
@@ -169,7 +167,7 @@ public class DocumentService(IUnitOfWork uow, IMapper mapper) : IDocumentService
         using var ms = new MemoryStream();
 
         var pdfWriter = new PdfWriter(ms);
-        pdfWriter.SetCloseStream(false); // prevent PdfWriter from closing the MemoryStream
+        pdfWriter.SetCloseStream(false);
 
         using var pdf = new PdfDocument(pdfWriter);
         using var layout = new iText.Layout.Document(pdf, PageSize.A4);

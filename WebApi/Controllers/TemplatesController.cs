@@ -56,7 +56,7 @@ public class TemplatesController : ControllerBase
         }
 
         await this.templateService.AddAsync(request);
-        return this.Ok();
+        return this.Created();
     }
 
     [HttpPut("{templateId}")]

@@ -38,7 +38,7 @@ export class ProfileComponent implements OnInit {
   }
 
   get roleLabel(): string {
-    return this.user?.role === 1 ? 'Admin' : 'User';
+    return this.user?.role === 1 ? 'User' : 'Admin';
   }
 
   logout(): void {

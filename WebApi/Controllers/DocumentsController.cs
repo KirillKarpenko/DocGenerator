@@ -70,7 +70,7 @@ public class DocumentsController : ControllerBase
         }
 
         await _documentService.AddAsync(request);
-        return this.Ok();
+        return this.Created();
     }
 
     [HttpPut("{documentId}")]
@@ -114,7 +114,7 @@ public class DocumentsController : ControllerBase
             return this.Forbid();
         }
 
-        await _documentService.DeleteAsync(document);
+        await _documentService.DeleteByIdAsync(document.Id);
         return this.NoContent();
     }
 

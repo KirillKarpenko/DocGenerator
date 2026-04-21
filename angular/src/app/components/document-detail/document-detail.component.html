@@ -11,7 +11,7 @@
     <!-- Preview -->
     <div class="doc-preview">
       <div class="doc-paper">
-        <div class="doc-paper__content" [innerHTML]="previewHtml || document?.templateContent"></div>
+        <div class="doc-paper__content" [innerHTML]="previewHtml"></div>
       </div>
     </div>
 
@@ -21,18 +21,18 @@
 
       <ng-container *ngIf="!editMode">
         <div class="field-value" *ngFor="let f of fieldEntries">
-          <span class="field-value__label">{{ f.label }}:</span>
+          <span class="field-value__label">{{ f.name }}:</span>
           <span class="field-value__val">{{ f.value || '—' }}</span>
         </div>
       </ng-container>
 
       <ng-container *ngIf="editMode">
         <div class="form-group" *ngFor="let f of fieldEntries">
-          <label>{{ f.label }}</label>
+          <label>{{ f.name }}</label>
           <input
             type="text"
             [(ngModel)]="fieldValues[f.name]"
-            [placeholder]="f.label"
+            [placeholder]="f.name"
             (input)="updatePreview()"
           />
         </div>

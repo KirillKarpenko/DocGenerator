@@ -2,10 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { DocumentService } from '../../services/document.service';
-import { TemplateService } from '../../services/template.service';
-import { DocumentDto, TemplateField } from '../../models/models';
+import { DocumentDto } from '../../models/models';
 
 @Component({
   selector: 'app-document-detail',
@@ -16,9 +16,9 @@ import { DocumentDto, TemplateField } from '../../models/models';
 })
 export class DocumentDetailComponent implements OnInit {
   document: DocumentDto | null = null;
-  fields: TemplateField[] = [];
   fieldValues: Record<string, string> = {};
-  previewHtml = '';
+  fieldEntries: { name: string; value: string }[] = [];
+  previewHtml: SafeHtml = '';
   loading = true;
   editMode = false;
   saving = false;
@@ -28,7 +28,7 @@ export class DocumentDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private documentService: DocumentService,
-    private templateService: TemplateService
+    private sanitizer: DomSanitizer
   ) {}
 
   ngOnInit(): void {
@@ -37,44 +37,27 @@ export class DocumentDetailComponent implements OnInit {
       next: (doc) => {
         this.document = doc;
         this.fieldValues = doc.dataJson ? JSON.parse(doc.dataJson) : {};
-        this.loadTemplate(doc.templateId);
+        this.rebuildEntries();
+        this.updatePreview();
+        this.loading = false;
       },
       error: () => { this.error = 'Failed to load document.'; this.loading = false; },
     });
   }
 
-  loadTemplate(templateId: string): void {
-    this.templateService.getById(templateId).subscribe({
-      next: (t) => {
-        this.fields = this.parseFields(t.fieldsJson);
-        this.updatePreview(t.content);
-        this.loading = false;
-      },
-      error: () => { this.loading = false; },
-    });
-  }
-
-  parseFields(json?: string | null): TemplateField[] {
-    if (!json) return [];
-    try { return JSON.parse(json); } catch { return []; }
-  }
-
-  updatePreview(content?: string | null): void {
-    const base = content ?? this.document?.templateContent ?? '';
-    let html = base;
-    this.fields.forEach(f => {
-      const val = this.fieldValues[f.name] || `<u>${f.label}</u>`;
-      html = html.replace(new RegExp(`{{\\s*${f.name}\\s*}}`, 'g'), `<u>${val}</u>`);
-    });
-    this.previewHtml = html;
-  }
-
-  get fieldEntries(): { label: string; name: string; value: string }[] {
-    return this.fields.map(f => ({
-      label: f.label,
-      name: f.name,
-      value: this.fieldValues[f.name] || '',
+  rebuildEntries(): void {
+    this.fieldEntries = Object.entries(this.fieldValues).map(([name, value]) => ({
+      name,
+      value,
     }));
+  }
+
+  updatePreview(): void {
+    let html = this.document?.templateContent ?? '';
+    Object.entries(this.fieldValues).forEach(([name, value]) => {
+      html = html.replace(new RegExp(`<${name}>`, 'g'), `<u>${value}</u>`);
+    });
+    this.previewHtml = this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   toggleEdit(): void { this.editMode = !this.editMode; }
@@ -88,7 +71,11 @@ export class DocumentDetailComponent implements OnInit {
       dataJson: JSON.stringify(this.fieldValues),
       name: this.document.name,
     }).subscribe({
-      next: () => { this.editMode = false; this.saving = false; },
+      next: () => {
+        this.rebuildEntries();
+        this.editMode = false;
+        this.saving = false;
+      },
       error: () => { this.error = 'Failed to save.'; this.saving = false; },
     });
   }

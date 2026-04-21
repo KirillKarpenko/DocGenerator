@@ -1,13 +1,18 @@
 <app-navbar></app-navbar>
 
 <div class="page-container">
-  <div class="page-header">
-    <h2>Available Templates</h2>
-    <p class="page-header__sub">Choose a template to generate your document</p>
+  <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start;">
+    <div>
+      <h2>Available Templates</h2>
+      <p class="page-header__sub">Choose a template to generate a document</p>
+    </div>
+    <button class="btn btn--primary btn--sm" *ngIf="isAdmin" (click)="createTemplate()">
+      + New Template
+    </button>
   </div>
 
   <div class="skeleton-grid" *ngIf="loading">
-    <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6]"></div>
+    <div class="skeleton-card" *ngFor="let i of [1,2,3]"></div>
   </div>
 
   <div class="error-msg" *ngIf="error">{{ error }}</div>
@@ -24,9 +29,9 @@
       </div>
       <div class="template-card__body">
         <h3>{{ t.title || 'Untitled' }}</h3>
-        <p *ngIf="t.description">{{ t.description }}</p>
+        <p class="template-card__desc">{{ t.description }}</p>
       </div>
-      <button class="btn btn--primary btn--sm" (click)="useTemplate(t.id)">Use</button>
+      <button class="btn btn--outline btn--sm" (click)="useTemplate(t.id)">Use</button>
     </div>
 
     <div class="empty-state" *ngIf="templates.length === 0">
